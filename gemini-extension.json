@@ -1,6 +1,6 @@
 {
   "name": "kavri-enterprise-security",
-  "version": "1.0.0",
-  "description": "Zero Trust security skill for AI coding agents: HTTP/replay/console defense, forced RLS multi-tenancy, AES-256 vault, LGPD compliance and mandatory intrusion tests (Next.js + Supabase reference stack).",
+  "version": "2.0.0",
+  "description": "Defensive engineering for AI coding agents with 18 modules, risk profiles and an offline evidence checklist.",
   "contextFileName": "GEMINI.md"
 }

@@ -1,16 +1,9 @@
-# 🛡️ Kavri Enterprise Security
+# Kavri Enterprise Security 2.0
 
-**By Marcos Gabriel · Kavri** — [Portuguese README](README.md)
+A defensive engineering skill for AI coding agents. It covers 18 modules, 100 internal controls, five cumulative risk profiles and 37 evidence contracts. Next.js and Supabase are reference implementations. Profiles are internal conventions.
 
-A Zero Trust security skill for AI coding agents building
-multi-tenant web systems: active defense against HTTP attacks,
-Network-tab replay and DevTools console tampering, forced RLS
-isolation, AES-256-GCM vault, LGPD data export/anonymization and a
-mandatory automated intrusion-test suite. Reference stack:
-Next.js + Supabase; principles are portable.
+Copy the entire [skill folder](skills/kavri-enterprise-security) into the agent's skills directory. Read [SKILL.md](skills/kavri-enterprise-security/SKILL.md) and its selected references together. The coordinator is in English and the reference tables are in Portuguese. Ask for the report in your language.
 
-Install: copy `skills/kavri-enterprise-security/` into your agent's
-skills directory (`~/.claude/skills/`, `~/.codex/skills/`), install
-as a Gemini CLI extension, or paste `SKILL.md` into any AI chat.
-Full tutorials (PT-BR) in `docs/INSTALACAO.md`. MIT licensed; the
-Kavri name and brand are not licensed with the code.
+Run `python3 -I -B -m unittest discover -s tests -v` at repository root for the offline package tests. Run `python3 -I -B tools/package.py` to build the installable archive. The optional CLI checks supplied records. Application teams provide their own authorized integration tests, evidence and independent review. This project makes no certification or legal compliance claim.
+
+[Installation](docs/INSTALACAO.md) · [Control index](skills/kavri-enterprise-security/checklists/index.md) · [Migration](docs/ROADMAP.md) · [MIT](LICENSE)
