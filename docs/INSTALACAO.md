@@ -2,6 +2,10 @@
 
 A skill segue o formato aberto **Agent Skills**: uma pasta com um
 `SKILL.md` (frontmatter `name` + `description`, depois as instruções).
+Na 2.0.0 a pasta tem também `references/`, `profiles/`, `policies/`,
+`checklists/`, `templates/` e o CLI offline `scripts/kavri.py` —
+**copie a pasta inteira**, nunca só o `SKILL.md`, senão os módulos
+que ela manda ler não existem na instalação.
 Ela vive em [`skills/kavri-enterprise-security/`](../skills/kavri-enterprise-security/SKILL.md)
 neste repositório. Primeiro clone:
 
@@ -17,8 +21,10 @@ cd kavri-enterprise-security
 >
 > **Leia antes de instalar.** Uma skill são instruções que o seu agente
 > executa com as suas permissões. Abra o `SKILL.md`, confira o conteúdo
-> e só então instale. Esta skill não contém scripts executáveis — é
-> só Markdown.
+> e só então instale. O único executável é `scripts/kavri.py`
+> (Python 3.10+, offline, sem rede): ele valida registros de
+> evidência que você fornecer. Leia antes de rodar; a skill funciona
+> sem ele, com revisão manual registrada.
 
 ---
 
@@ -70,21 +76,23 @@ gemini extensions install https://github.com/KavriBrasil/kavri-enterprise-securi
 Reinicie o Gemini CLI e confira com `/extensions list`. Para atualizar
 depois: `gemini extensions update kavri-enterprise-security`.
 
-Alternativa sem extensão: copie o conteúdo de
-`skills/kavri-enterprise-security/SKILL.md` para o `GEMINI.md` do seu
-projeto (ou importe com `@caminho/para/SKILL.md`).
+Alternativa sem extensão: copie a pasta
+`skills/kavri-enterprise-security/` para dentro do projeto e importe
+no `GEMINI.md` com `@./kavri-enterprise-security/SKILL.md` — os
+módulos de `references/` precisam estar junto, no mesmo caminho
+relativo.
 
 ## Cursor
 
-Crie a regra do projeto a partir da skill:
+A skill 2.0.0 é uma pasta com módulos — a regra aponta para ela
+dentro do projeto:
 
 ```bash
 mkdir -p .cursor/rules
-cp skills/kavri-enterprise-security/SKILL.md .cursor/rules/kavri-enterprise-security.mdc
+cp -r skills/kavri-enterprise-security .cursor/
 ```
 
-Depois troque o frontmatter do arquivo copiado pelo formato de regra
-do Cursor — o resultado final começa assim:
+Crie `.cursor/rules/kavri-enterprise-security.mdc` com:
 
 ```markdown
 ---
@@ -92,11 +100,15 @@ description: Segurança Zero Trust multi-tenant — aplique ao auditar ou endure
 alwaysApply: false
 ---
 
-# Kavri Enterprise Security & LGPD Shield
-... (restante do SKILL.md, sem o frontmatter original)
+Leia e siga `.cursor/kavri-enterprise-security/SKILL.md` integralmente,
+incluindo os módulos de `references/` que ela selecionar para o
+perfil do sistema. Audite primeiro, implemente em fases e prove cada
+controle com evidência.
 ```
 
 E peça no chat: *"use a regra kavri-enterprise-security neste sistema"*.
+Confira se o `.gitignore` do projeto não ignora `.cursor/` inteiro —
+se ignorar, libere a pasta da skill ou ela não viaja com o time.
 
 ## GitHub Copilot
 
@@ -105,26 +117,34 @@ nem atropelar as instruções do seu time:
 
 ```bash
 mkdir -p .github/instructions
-cp skills/kavri-enterprise-security/SKILL.md .github/instructions/kavri-enterprise-security.instructions.md
+cp -r skills/kavri-enterprise-security .github/
 ```
 
-Troque o frontmatter do arquivo copiado por:
+Crie `.github/instructions/kavri-enterprise-security.instructions.md`
+apontando para a pasta (a skill 2.0.0 tem módulos, não é arquivo único):
 
 ```markdown
 ---
-applyTo: "**"
+applyTo: "src/**"
 description: Segurança Zero Trust multi-tenant
 ---
+
+Leia e siga `.github/kavri-enterprise-security/SKILL.md`
+integralmente, incluindo os módulos de `references/` selecionados
+para o perfil do sistema.
 ```
 
-Ajuste o `applyTo` para as pastas de back-end se preferir escopo
-menor. Evite colar a skill inteira em `.github/muse-instructions.md`:
+O `applyTo` acima é exemplo para back-end em `src/` — ajuste para
+as pastas reais do seu projeto; `"**"` faria a skill entrar em
+toda requisição. Evite colar a skill inteira em `.github/muse-instructions.md`:
 ela passaria a custar contexto em toda conversa do Copilot.
 
 ## Qualquer outra IA (chat, sem instalação)
 
 1. Abra [`skills/kavri-enterprise-security/SKILL.md`](../skills/kavri-enterprise-security/SKILL.md)
-2. Copie o conteúdo inteiro
+2. Copie o conteúdo inteiro — e, quando o agente pedir um módulo,
+   cole também o arquivo de `references/` correspondente (chat sem
+   acesso a arquivos não lê a pasta sozinho)
 3. Cole no início da conversa com a instrução:
 
 > Aplique a skill abaixo neste sistema. Audite primeiro, reporte as
@@ -147,14 +167,17 @@ New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse skills\kavri-enterprise-security "$HOME\.claude\skills\"
 ```
 
-Troque `.claude` por `.codex` para o Codex. Os caminhos pessoais ficam
+Apague a pasta antiga antes de copiar a nova — `Copy-Item -Recurse`
+sobre pasta existente aninha uma dentro da outra. Troque `.claude`
+por `.codex` para o Codex. Os caminhos pessoais ficam
 em `%USERPROFILE%\.claude\skills` e `%USERPROFILE%\.codex\skills`.
 
 ## Rota portável: AGENTS.md
 
-Vários agentes leem `AGENTS.md` na raiz do projeto. Copiar o `AGENTS.md` deste
-repositório + a pasta `skills/` para dentro do seu
-projeto já deixa a skill encontrável por eles, sem instalação pessoal.
+Vários agentes leem `AGENTS.md` na raiz do projeto. Copiar o
+`AGENTS.md` deste repositório + a pasta `skills/` para dentro do seu
+projeto já deixa a skill encontrável por eles, sem instalação pessoal
+(o `AGENTS.md` aponta para dentro de `skills/`, sem referência externa).
 
 ## Atualizar
 

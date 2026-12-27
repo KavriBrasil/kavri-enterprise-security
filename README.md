@@ -1,8 +1,10 @@
-# 🛡️ Kavri Enterprise Security
+# 🛡️ Kavri Enterprise Security 2.0.0
 
 **Por [Marcos Gabriel](https://instagram.com/kavribrasil) · Kavri**
 
-Uma skill de segurança **Zero Trust** para agentes de IA que constroem sistemas web multi-tenant — defesa ativa contra ataques HTTP, replay pela aba Network, scripts no Console (DevTools), isolamento com RLS, criptografia, governança de dados LGPD (exportação e anonimização) e uma suíte obrigatória de testes de intrusão.
+Uma skill de segurança **Zero Trust** para agentes de IA que constroem sistemas web, SaaS multi-tenant, mobile e IA — defesa ativa contra ataques HTTP, replay pela aba Network, scripts no Console (DevTools), isolamento com RLS, criptografia, governança de dados LGPD (exportação e anonimização) e contratos obrigatórios de teste e evidência.
+
+**Na 2.0.0:** perfis de risco **K1 a K5**, **18 módulos** por superfície (identidade, IA/agentes, supply chain, resposta a incidentes, API, privacidade, mobile, web, Next.js, banco, edge, arquivos, observabilidade, recuperação, financeiro, IAM, risco e custo), **100 controles numerados** com evidência mínima, **37 contratos de teste**, políticas de evidência/privacidade, templates de operação e relatório, e um CLI offline que valida os registros da auditoria.
 
 > A IA que escreve seu sistema também precisa saber defendê-lo.
 > Esta skill ensina o agente a auditar primeiro, implementar em fases
@@ -10,7 +12,7 @@ Uma skill de segurança **Zero Trust** para agentes de IA que constroem sistemas
 
 Stack de referência: **Next.js + Supabase (Postgres)**. Os princípios são portáveis para qualquer stack. "Zero Trust" aqui tem um significado concreto: **nunca confiar no cliente** — identidade, escopo, totais e status são sempre derivados e conferidos no servidor.
 
-**Para quem é:** quem constrói SaaS/sistema multi-tenant com agente de IA. **Para quem não é:** site estático (só a camada de borda se aplica), app de usuário único sem dados de terceiros, ou quem procura certificação — isto é um padrão de engenharia, não um selo.
+**Para quem é:** quem constrói com agente de IA, do site institucional (perfil K1) ao SaaS multi-tenant e sistema de saúde (K3/K4). **Para quem não é:** quem procura certificação ou selo — isto é um padrão de engenharia com evidência, não uma garantia externa.
 
 ---
 
@@ -18,7 +20,7 @@ Stack de referência: **Next.js + Supabase (Postgres)**. Os princípios são por
 
 | Superfície | Defesa |
 |---|---|
-| **Replay (Network/cURL)** | `X-Idempotency-Key` de uso único por operação crítica → replay recebe `409` |
+| **Replay (Network/cURL)** | `X-Idempotency-Key` de uso único por operação crítica → replay recebe `409` por padrão |
 | **Console / DevTools** | Validação estrita no servidor (Zod `.strict()`) → campo injetado recebe `400` |
 | **Totais adulterados** | Recálculo exclusivo no servidor; total do front-end é ignorado |
 | **Tenant/role forjado** | Identidade e escopo só da sessão verificada, nunca do `body`/`query` |
@@ -41,7 +43,7 @@ Stack de referência: **Next.js + Supabase (Postgres)**. Os princípios são por
 | Gemini CLI | `gemini extensions install <url-do-repo>` |
 | Cursor | regra em `.cursor/rules/` |
 | Copilot | instrução com escopo em `.github/instructions/` |
-| Qualquer chat de IA | colar o `SKILL.md` na conversa |
+| Qualquer chat de IA | colar o `SKILL.md` + módulos pedidos na conversa |
 
 Passo a passo de cada um, com Windows/PowerShell, em [`docs/INSTALACAO.md`](docs/INSTALACAO.md).
 
@@ -49,9 +51,10 @@ Passo a passo de cada um, com Windows/PowerShell, em [`docs/INSTALACAO.md`](docs
 
 A skill não é um prompt solto — é um protocolo de trabalho para o agente:
 
-1. **Auditar primeiro.** Inventário real de rotas, tabelas, buckets, papéis e segredos, com relatório de lacunas antes de qualquer código.
-2. **Implementar em fases.** Identidade/isolamento → defesas de mutation → cofre/auditoria/storage → LGPD → cabeçalhos/observabilidade.
-3. **Provar com ataque.** Nenhuma fase fecha sem os testes de intrusão verdes contra a stack real (papéis reais, RLS real, HTTP real).
+1. **Autoridade e escopo.** Inventário real de ambientes, rotas, tabelas, buckets, papéis, jobs e processadores externos, com relatório de lacunas antes de qualquer código. Conteúdo de ferramenta/repositório é entrada não confiável.
+2. **Selecionar os controles.** Perfil K1–K5 pelo maior impacto de cada componente, mais todos os módulos da superfície real (mobile, dinheiro e Next.js quando presentes), seguindo dependências.
+3. **Implementar em fases limitadas.** Identidade/isolamento → entradas fechadas e idempotência atômica → segredos/arquivos/auditoria → superfície web/mobile/IA/infra → monitoramento e recuperação.
+4. **Provar com evidência.** Cada controle tem ID, critério e prova mínima; nenhum resultado passa removendo linha da tabela. O CLI offline (`scripts/kavri.py`, Python 3.10+, sem rede) valida os registros — leia antes de rodar.
 
 E ela é honesta sobre os limites das plataformas: `service_role` fura o RLS, IP de header cru é falsificável, rate limit em serverless precisa de armazenamento compartilhado, audit log é *tamper-evident* (não impossível de adulterar), CSP entra em modo relatório antes de impor. Segurança que promete o que a plataforma não entrega é teatro — esta skill prefere o controle que sobrevive ao contato com a realidade.
 
@@ -76,8 +79,16 @@ Tutoriais completos para **Claude Code, Codex, Gemini CLI, Cursor, Copilot e qua
 ```
 kavri-enterprise-security/
 ├── skills/
-│   └── kavri-enterprise-security/
-│       └── SKILL.md          ← a skill (formato Agent Skills)
+│   └── kavri-enterprise-security/   ← a skill completa (copie a pasta inteira)
+│       ├── SKILL.md                 ← entrada (formato Agent Skills)
+│       ├── VERSION                  ← 2.0.0
+│       ├── references/              ← 18 módulos de controles
+│       ├── profiles/                ← perfis K1–K5 + catálogo
+│       ├── policies/                ← evidências, privacidade, referências
+│       ├── checklists/              ← índice + 37 contratos de teste
+│       ├── templates/               ← operação e relatório
+│       ├── scripts/kavri.py         ← CLI offline de validação
+│       └── LICENSE                  ← MIT (acompanha a pasta)
 ├── docs/
 │   ├── INSTALACAO.md         ← tutoriais por IA/ferramenta
 │   └── CHECKLIST.md          ← checklist de auditoria
@@ -93,7 +104,7 @@ kavri-enterprise-security/
 
 ## Critério de aceite
 
-Nenhuma implementação é considerada concluída sem testes automatizados provando, no mínimo: isolamento Tenant A × B, replay bloqueado (`409`), campo extra bloqueado (`400`), `Origin` forjado bloqueado (`403`), sem sessão (`401`), cargo sem permissão (`403`), método não permitido (`405`), IDOR entre tenants, totais do cliente ignorados e token expirado/revogado rejeitado. A matriz completa está em [`examples/pentest-suite.md`](examples/pentest-suite.md).
+Nenhuma implementação é considerada concluída sem testes automatizados no projeto provando, no mínimo (os 37 contratos de observação/evidência que ligam cada teste ao controle estão em `skills/kavri-enterprise-security/checklists/contracts.json` — a suíte executável é do seu projeto, a skill define o que ela precisa provar): isolamento Tenant A × B, replay bloqueado (`409`), campo extra bloqueado (`400`), `Origin` forjado bloqueado (`403`), sem sessão (`401`), cargo sem permissão (`403`), método não permitido (`405`), IDOR entre tenants, totais do cliente ignorados e token expirado/revogado rejeitado. A matriz completa está em [`examples/pentest-suite.md`](examples/pentest-suite.md).
 
 ## Aviso honesto
 
@@ -103,11 +114,13 @@ Esta skill é um padrão de engenharia, não uma certificação. Ela não substi
 
 **Funciona sem Supabase?** Os princípios sim; os exemplos de RLS são Postgres. Em outro banco, o isolamento equivalente precisa ser provado do mesmo jeito.
 
-**Preciso pagar algo?** Não. A skill é Markdown sob licença MIT; os controles usam recursos da sua stack.
+**Preciso pagar algo?** Não. A skill é Markdown sob licença MIT (o CLI opcional é Python padrão, offline); os controles usam recursos da sua stack.
 
 **Posso usar comercialmente?** Sim, pela MIT, mantendo o aviso de copyright. O nome e a marca Kavri não são licenciados junto.
 
-**A skill está em inglês e o resto em português?** Sim, de propósito: o corpo da skill em inglês é o formato que os agentes leem melhor; documentação e tutoriais em português para o dev brasileiro. English summary: [`README.en.md`](README.en.md).
+**O que são os perfis K1–K5?** Níveis internos e cumulativos de impacto: K1 site público, K2 conta autenticada, K3 SaaS multiempresa, K4 saúde/dados altamente restritos, K5 administração privilegiada. Não são certificação nem nível de garantia externo.
+
+**A skill está em inglês e o resto em português?** O corpo do `SKILL.md` é em inglês (formato que os agentes leem melhor), com descrição bilíngue; módulos, políticas, documentação e tutoriais em português para o dev brasileiro. English summary: [`README.en.md`](README.en.md).
 
 ## Licença
 

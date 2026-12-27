@@ -3,6 +3,12 @@
 Use antes de declarar qualquer sistema "seguro". Marque só o que foi
 **provado por teste**, não o que foi lido no código.
 
+> Na 2.0.0 este checklist rápido convive com o sistema formal da
+> skill: perfis K1–K5, 100 controles numerados em
+> `skills/kavri-enterprise-security/references/` e 37 contratos em
+> `checklists/contracts.json`. Para auditoria de verdade, use o
+> perfil e os módulos da skill; este arquivo é o resumo de bolso.
+
 ## Identidade e isolamento
 - [ ] RLS habilitado e forçado em todas as tabelas
 - [ ] Papel `anon` bloqueado em tabelas privadas

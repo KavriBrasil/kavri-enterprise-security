@@ -1,0 +1,131 @@
+{
+  "modules": {
+    "AUTH": "references/01-auth.md",
+    "AI": "references/02-ai.md",
+    "SUPPLY": "references/03-supply.md",
+    "IR": "references/04-ir.md",
+    "API": "references/05-api.md",
+    "PRIV": "references/06-priv.md",
+    "MOBILE": "references/07-mobile.md",
+    "WEB": "references/08-web.md",
+    "NEXT": "references/09-next.md",
+    "DB": "references/10-db.md",
+    "EDGE": "references/11-edge.md",
+    "FILE": "references/12-file.md",
+    "OBS": "references/13-obs.md",
+    "DR": "references/14-dr.md",
+    "FIN": "references/15-fin.md",
+    "IAM": "references/16-iam.md",
+    "RISK": "references/17-risk.md",
+    "COST": "references/18-cost.md"
+  },
+  "profiles": {
+    "K1": [
+      "RISK",
+      "AI",
+      "SUPPLY",
+      "IR",
+      "EDGE",
+      "WEB",
+      "OBS",
+      "IAM",
+      "DR",
+      "COST",
+      "PRIV"
+    ],
+    "K2": [
+      "RISK",
+      "AI",
+      "SUPPLY",
+      "IR",
+      "EDGE",
+      "WEB",
+      "OBS",
+      "IAM",
+      "DR",
+      "COST",
+      "PRIV",
+      "AUTH",
+      "API",
+      "DB"
+    ],
+    "K3": [
+      "RISK",
+      "AI",
+      "SUPPLY",
+      "IR",
+      "EDGE",
+      "WEB",
+      "OBS",
+      "IAM",
+      "DR",
+      "COST",
+      "PRIV",
+      "AUTH",
+      "API",
+      "DB",
+      "FILE"
+    ],
+    "K4": [
+      "RISK",
+      "AI",
+      "SUPPLY",
+      "IR",
+      "EDGE",
+      "WEB",
+      "OBS",
+      "IAM",
+      "DR",
+      "COST",
+      "PRIV",
+      "AUTH",
+      "API",
+      "DB",
+      "FILE"
+    ],
+    "K5": [
+      "RISK",
+      "AI",
+      "SUPPLY",
+      "IR",
+      "EDGE",
+      "WEB",
+      "OBS",
+      "IAM",
+      "DR",
+      "COST",
+      "PRIV",
+      "AUTH",
+      "API",
+      "DB",
+      "FILE"
+    ]
+  },
+  "requires": {
+    "NEXT": [
+      "WEB",
+      "API",
+      "AUTH"
+    ],
+    "MOBILE": [
+      "API",
+      "AUTH",
+      "FILE"
+    ],
+    "FILE": [
+      "AUTH",
+      "DB"
+    ],
+    "FIN": [
+      "AUTH",
+      "DB",
+      "API"
+    ],
+    "DB": [
+      "AUTH"
+    ],
+    "API": [
+      "AUTH"
+    ]
+  }
+}
