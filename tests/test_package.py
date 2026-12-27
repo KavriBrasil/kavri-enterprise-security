@@ -162,6 +162,18 @@ class Evidence(unittest.TestCase):
         self.write(cid)
         self.assertTrue(self.errors())
 
+    def test_k5_gateway_requires_observation(self):
+        cid = "KAVRI-FILE-004"
+        self.rows[cid]["testes"]["T26"] = {"na": True}
+        self.write(cid, dispensas={"T26": "fixture"})
+        self.assertTrue(self.errors())
+
+    def test_mandatory_risk_contract(self):
+        cid = "KAVRI-RISK-004"
+        self.rows[cid]["testes"]["T37"] = {"na": True}
+        self.write(cid, dispensas={"T37": "fixture"})
+        self.assertTrue(self.errors())
+
     def test_numeric_bool_confusion(self):
         self.assertFalse(k.observed({"n": False}, {"n": 0}))
         self.assertFalse(k.observed({"n": 1}, {"n": True}))

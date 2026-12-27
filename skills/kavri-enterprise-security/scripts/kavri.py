@@ -37,6 +37,11 @@ def read(path):
 
 
 def catalog():
+    for name in ("SKILL.md", "VERSION", "LICENSE", "checklists/index.md", "profiles/README.md",
+                 "policies/evidencias.md", "policies/privacidade.md", "policies/referencias.md",
+                 "templates/operacao.md", "templates/relatorio.md"):
+        resource = ROOT / name
+        require(resource.is_file() and resource.stat().st_size > 0, name)
     cfg = read(ROOT / "profiles/catalog.json")
     tests = read(ROOT / "checklists/contracts.json")
     controls = {}
@@ -103,6 +108,10 @@ def evaluate(data, expected, directory, today):
     """Validate against scope supplied separately by a trusted reviewer."""
     tests = catalog()[2]
     errors = []
+    require(not directory.is_symlink(), "diretório de evidências inválido")
+    mandatory = {"T37"}
+    if expected["perfil"] in ("K4", "K5"):
+        mandatory.update({"T25", "T26", "T28", "T36"})
     require(data.keys() == expected.keys(), "campos da avaliação")
     for k in expected.keys() - {"controles", "pareceres"}:
         require(data[k] == expected[k], "escopo divergente em " + k)
@@ -131,11 +140,14 @@ def evaluate(data, expected, directory, today):
             if state == "excecao" and not present(row["medida"]):
                 errors.append(cid + " sem compensação")
             proof = directory / (cid + ".json")
-            if (not proof.is_file() or proof.is_symlink() or proof.stat().st_size > 2_000_000
-                    or hashlib.sha256(proof.read_bytes()).hexdigest() != row["sha256"]):
+            if not proof.is_file() or proof.is_symlink() or proof.stat().st_size > 2_000_000:
                 errors.append(cid + " evidência ausente ou divergente")
                 continue
-            record = read(proof)
+            raw = proof.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != row["sha256"]:
+                errors.append(cid + " evidência ausente ou divergente")
+                continue
+            record = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
             binding = dict(id=cid, revisao=data["revisao"], ambiente=data["ambiente"],
                            estado=state, testes=row["testes"])
             if (any(json.dumps(record.get(k), sort_keys=True) != json.dumps(v, sort_keys=True)
@@ -147,7 +159,9 @@ def evaluate(data, expected, directory, today):
                 if state in ("na", "excecao"):
                     if result != {}:
                         errors.append(tid + " resultado inesperado")
-                elif tid != "T37" and isinstance(result, dict) and set(result) == {"na"} and result["na"] is True:
+                elif isinstance(result, dict) and set(result) == {"na"} and result["na"] is True:
+                    if tid in mandatory:
+                        errors.append(tid + " obrigatório no controle aplicável")
                     if not present(record.get("dispensas", {}).get(tid)):
                         errors.append(tid + " sem justificativa")
                 elif not observed(result, tests[tid][2]) or not observed(record["testes"][tid], tests[tid][2]):
@@ -165,10 +179,13 @@ def report(data, errors):
     print("\n**Pendente**" if errors else "\n**Registros consistentes, sujeitos a revisão humana**")
     print("\n" + " · ".join(f"{k} {counts[k]}" for k in STATES))
     print("\nMódulos — " + ", ".join(data["modulos"]))
-    print("\n| Controle | Estado | Dono | Revisor | Prazo | Risco residual | Medida |")
-    print("|---|---|---|---|---|---|---|")
+    waived = sorted(tid for row in rows.values() for tid, value in row["testes"].items()
+                    if value == {"na": True} or row["estado"] == "na")
+    print("\nTestes marcados como não aplicáveis — " + (", ".join(waived) or "nenhum"))
+    print("\n| Controle | Estado | Dono | Revisor | Prazo | Risco residual | Medida | Motivo | SHA-256 da prova |")
+    print("|" + "---|" * 9)
     for cid, row in rows.items():
-        values = [str(row[k]) for k in ("estado", "dono", "revisor", "prazo", "risco", "medida")]
+        values = [str(row[k]) for k in ("estado", "dono", "revisor", "prazo", "risco", "medida", "motivo", "sha256")]
         print("|", cid, "|", " | ".join(re.sub(r"[^\w .,/À-ÿ:-]", " ", s) for s in values), "|")
     if errors:
         print("\n## Pendências\n")
