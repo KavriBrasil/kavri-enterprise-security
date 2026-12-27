@@ -1,0 +1,22 @@
+name: Kavri Security Package
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate package, profiles and synthetic evidence
+        run: python3 -I -B -m unittest discover -s tests -v
+      - name: Build and verify installable archive
+        run: |
+          python3 -I -B tools/package.py
+          cd dist
+          sha256sum --check *.sha256

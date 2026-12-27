@@ -1,10 +1,5 @@
-# AGENTS.md
+# Kavri Enterprise Security
 
-Este repositório publica a skill **kavri-enterprise-security**.
+Ao aplicar a skill, leia [SKILL.md](skills/kavri-enterprise-security/SKILL.md) e resolva os recursos relativamente à pasta dela. Registre o escopo e as lacunas antes de implementar. Vincule cada resultado à evidência do produto.
 
-Ao trabalhar em um sistema com esta skill ativa, leia e siga
-`skills/kavri-enterprise-security/SKILL.md` integralmente: audite
-primeiro, implemente em fases, prove cada controle com os testes de
-intrusão de `examples/pentest-suite.md` e relate o risco residual
-honestamente. Nunca declare um controle presente só por leitura de
-código.
+Na manutenção deste pacote preserve os IDs, a instalação autocontida e a distinção entre validação documental e testes do produto. Rode `python3 -I -B -m unittest discover -s tests -v` e `python3 -I -B tools/package.py` antes da entrega.

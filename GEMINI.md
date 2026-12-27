@@ -1,7 +1,5 @@
-# Kavri Enterprise Security
+# Kavri Enterprise Security 2.0
 
-Você tem ativa a skill de segurança Zero Trust abaixo. Ao ser chamado
-para aplicar segurança em um sistema, siga o protocolo dela: auditar
-primeiro, implementar em fases e provar com testes de intrusão.
+Use a pasta skills/kavri-enterprise-security como base das referências. Leia cada módulo selecionado e relate recursos ausentes.
 
 @./skills/kavri-enterprise-security/SKILL.md
